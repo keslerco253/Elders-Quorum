@@ -101,8 +101,9 @@ export async function sendDueScheduled(now: DateTime = DateTime.utc()): Promise<
       orgId: s.org_id,
       senderId: s.sender_id,
       audience: s.audience,
-      title: reminder ? `Reminder: ${s.title}` : s.title,
-      body: s.body,
+      // With no subject, the reminder says so in its words: "Reminder: …".
+      title: reminder && s.title ? `Reminder: ${s.title}` : s.title,
+      body: reminder && !s.title ? `Reminder: ${s.body}` : s.body,
       link: s.link,
       tz,
       ...(s.flyer_file ? { flyer: { file: s.flyer_file, name: s.flyer_name ?? "Flyer" } } : {}),

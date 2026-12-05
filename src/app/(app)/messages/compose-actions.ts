@@ -65,7 +65,8 @@ export async function composeMessage(fd: FormData) {
   if (group && canSendTo(group, user.id, "presidency")) audience = `group:${group.id}`;
   if (!audience) back("Choose who to send to.");
   // The subject is optional: the start of the message stands in for it.
-  const title = String(fd.get("title") || "").trim().slice(0, 120) || (body.length > 60 ? `${body.slice(0, 57).trim()}…` : body);
+  // The subject is optional: left empty, the message goes without one.
+  const title = String(fd.get("title") || "").trim().slice(0, 120);
   const link = LINKS.includes(String(fd.get("link"))) ? String(fd.get("link")) : "/";
   const wardId = getOrg(orgId)?.ward_id ?? user.ward_id;
   const tz = getWard(wardId)?.timezone ?? user.ward.timezone;

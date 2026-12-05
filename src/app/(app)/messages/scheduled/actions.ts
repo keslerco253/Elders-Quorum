@@ -24,7 +24,7 @@ export async function saveScheduled(fd: FormData) {
   };
   const body = String(fd.get("body") || "").trim().slice(0, 2000);
   if (!body) back("The message can't be empty.", true);
-  const title = String(fd.get("title") || "").trim().slice(0, 120) || (body.length > 60 ? `${body.slice(0, 57).trim()}…` : body);
+  const title = String(fd.get("title") || "").trim().slice(0, 120);
   const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
   const sendAt = s.sent_at ? s.send_at : at("send_at");
   if (!sendAt || (!s.sent_at && sendAt <= now)) back("Choose a time in the future to send it.", true);

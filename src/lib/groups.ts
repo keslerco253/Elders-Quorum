@@ -3,6 +3,7 @@ import { audienceLabel, audienceMembers, noteUnreached, notify, type Audience } 
 import type { CurrentUser, Org, Role } from "./types";
 import { leadersWord } from "./types";
 import { orgTakesMessages } from "./message-routing";
+import { getOrg, orgFullName } from "./orgs";
 
 export interface Group {
   id: number;
@@ -76,22 +77,32 @@ export async function sendToAudience(opts: {
 }) {
   const d = db();
   const recipients = audienceMembers(opts.orgId, opts.audience, { tz: opts.tz }).filter((r) => !opts.personal || r.id !== opts.senderId);
+  // No subject: the text and email are just the message (not its start repeated as a
+  // subject); lists in the app show its start, and a notification is headed by the
+  // organization.
+  const subject = opts.title.trim();
+  const listTitle = subject || (opts.body.length > 60 ? `${opts.body.slice(0, 57).trim()}…` : opts.body);
+  const org = getOrg(opts.orgId);
+  const heading = subject || (org ? (org.kind === "ward" ? orgFullName(org.id) : org.name) : "Message");
   const messageId = d.transaction(() => {
     const id = Number(
       d
         .prepare("INSERT INTO messages (org_id, sender_id, audience, audience_label, title, body, link, flyer_file, flyer_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .run(opts.orgId, opts.senderId, opts.audience, audienceLabel(opts.orgId, opts.audience), opts.title, opts.body, opts.link ?? "/", opts.flyer?.file ?? null, opts.flyer?.name ?? null).lastInsertRowid,
+        .run(opts.orgId, opts.senderId, opts.audience, audienceLabel(opts.orgId, opts.audience), listTitle, opts.body, opts.link ?? "/", opts.flyer?.file ?? null, opts.flyer?.name ?? null).lastInsertRowid,
     );
     const ins = d.prepare("INSERT OR IGNORE INTO message_recipients (message_id, member_id) VALUES (?, ?)");
     for (const r of recipients) ins.run(id, r.id);
     return id;
   })();
+  const flyerText = `${opts.body} (Flyer attached; open the link to see it.)`;
   const result = await notify(recipients, {
-    title: opts.title,
+    title: heading,
     body: opts.body,
     url: `/messages/a/${messageId}`,
     message: true,
-    ...(opts.flyer ? { attachment: opts.flyer, textBody: `${opts.body} (Flyer attached; open the link to see it.)` } : {}),
+    ...(opts.flyer ? { attachment: opts.flyer, textBody: flyerText } : {}),
+    // A text with no subject: the words alone (after the organization's name).
+    ...(!subject && !opts.personal ? { textFull: opts.flyer ? flyerText : opts.body } : {}),
     // Replying to the email itself wouldn't reach the leaders (it goes to the app's mailbox).
     // When they don't take messages through the app, it's for information only.
     ...(opts.personal || orgTakesMessagesFromMembers(opts.orgId)
@@ -109,7 +120,7 @@ export async function sendToAudience(opts: {
       )
       .all(`/messages/a/${messageId}`, `/messages/a/${messageId}`) as { name: string }[]
   ).map((r) => r.name);
-  if (missed.length) noteUnreached(opts.orgId, null, `Message: ${opts.title}`, "/messages?tab=sent", missed.join(", "));
+  if (missed.length) noteUnreached(opts.orgId, null, `Message: ${listTitle}`, "/messages?tab=sent", missed.join(", "));
   return { ...result, count: recipients.length, messageId };
 }
 
