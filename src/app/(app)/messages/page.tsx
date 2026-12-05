@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { pendingScheduled } from "@/lib/scheduled-messages";
 import { SupportNotice } from "@/components/support-notice";
 import { redirect } from "next/navigation";
 import { Linkify } from "@/components/linkify";
@@ -8,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { ledOrgIds, leaderUnread, unreadAnswers } from "@/lib/conversations";
 import { unreadAnnouncements } from "@/lib/member-inbox";
 import { LeaderInbox } from "./leader-inbox";
+import { MessagesTabs } from "./tabs";
 import { MemberInboxList, MemberSentList } from "./member-inbox-list";
 import { leadersWord } from "@/lib/types";
 import { formatDateTime } from "@/lib/time";
@@ -33,19 +33,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       ✎ New message
     </Link>
   );
-  const tabs = leads && (
-    <div className="mb-5 flex gap-1 rounded-xl bg-surface-2 p-1">
-      {[
-        ["inbox", "/messages", `Inbox${leaderUnread(user.id) ? ` (${leaderUnread(user.id)})` : ""}`],
-        ["sent", "/messages?tab=sent", "Sent"],
-        ["mine", "/messages?tab=mine", `My messages${unreadAnswers(user.id) + unreadAnnouncements(user.id) ? ` (${unreadAnswers(user.id) + unreadAnnouncements(user.id)})` : ""}`],
-      ].map(([key, href, label]) => (
-        <Link key={key} href={href} className={`flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium ${tab === key ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text"}`}>
-          {label}
-        </Link>
-      ))}
-    </div>
-  );
+  const tabs = leads && <MessagesTabs viewerId={user.id} active={tab} />;
   if (tab === "inbox") {
     return (
       <>
@@ -59,21 +47,11 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   if (tab === "sent") {
     const sent = sentAnnouncements(user.id);
     const manyOrgs = new Set(ledOrgIds(user.id)).size > 1;
-    const scheduledCount = pendingScheduled(user.id).length;
     return (
       <>
         <PageHeader title="Messages" subtitle="Announcements sent to groups in the organizations you lead." actions={newButton} />
         {tabs}
         <Flash msg={sp.msg} tone="success" />
-        {scheduledCount > 0 && (
-          <Link href="/messages/scheduled" className="card mb-3 flex items-center justify-between gap-3 hover:bg-surface-2">
-            <span>
-              <strong>🕒 Scheduled ({scheduledCount})</strong>
-              <span className="block text-sm text-muted">Messages and reminders still to go out. Change or cancel them.</span>
-            </span>
-            <span aria-hidden>›</span>
-          </Link>
-        )}
         {sent.length === 0 ? (
           <Empty>Nothing sent yet. Use New message to write to everyone, the {leadersWord(user.org)}, or a group.</Empty>
         ) : (

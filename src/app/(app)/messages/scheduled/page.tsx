@@ -7,6 +7,8 @@ import { pendingScheduled } from "@/lib/scheduled-messages";
 import { formatDateTime, utcToLocalInput } from "@/lib/time";
 import { getOrg, getWard } from "@/lib/orgs";
 import { cancelScheduledAction, saveScheduled } from "./actions";
+import { MessagesTabs } from "../tabs";
+import Link from "next/link";
 
 export const metadata = { title: "Scheduled messages" };
 
@@ -18,10 +20,19 @@ export default async function ScheduledPage({ searchParams }: { searchParams: Pr
   const rows = pendingScheduled(user.id);
   return (
     <>
-      <PageHeader title="Scheduled" back={{ href: "/messages?tab=sent", label: "Sent" }} subtitle="Messages and reminders still to go out, in the organizations you lead." />
+      <PageHeader
+        title="Messages"
+        subtitle="Scheduled: messages and their reminders still to go out, soonest first. Change the words or times, or cancel."
+        actions={
+          <Link href="/messages/new" className="btn-primary">
+            ✎ New message
+          </Link>
+        }
+      />
+      <MessagesTabs viewerId={user.id} active="scheduled" />
       <Flash msg={sp.msg} tone={sp.err ? "danger" : "success"} />
       {rows.length === 0 ? (
-        <Empty>Nothing scheduled. On New message, choose Send later, or Send it again as a reminder.</Empty>
+        <Empty>Nothing scheduled. On New message (to a group), choose Send later, or Send it again as a reminder, and it shows here until it goes out.</Empty>
       ) : (
         <ul className="max-w-2xl space-y-3">
           {rows.map((s) => {

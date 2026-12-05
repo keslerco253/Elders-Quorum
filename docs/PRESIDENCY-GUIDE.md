@@ -782,7 +782,7 @@ number next to each is how many people get it.
   **Schedule**. **Send it again as a reminder** (with **Send now** or **Send
   later**) sends the same message again at a second time, titled "Reminder: …", to
   whoever is in the group then. Both go out like any message (notification, text
-  or email, as each person chose). **Sent → 🕒 Scheduled** lists what's still to
+  or email, as each person chose). **Messages → 🕒 Scheduled** (its own tab) lists what's still to
   go: **Change it** (the words, the times) or **Cancel** (once the message has
   gone, **Cancel the reminder**). Anyone in the presidency can change them.
 
