@@ -780,9 +780,11 @@ number next to each is how many people get it.
   text, and how many couldn't be reached or turned off your notifications.
 - **Send later:** choose **Send later** and a date and time; the button says
   **Schedule**. **Send it again as a reminder** (with **Send now** or **Send
-  later**) sends the same message again at a second time, titled "Reminder: …", to
-  whoever is in the group then. Both go out like any message (notification, text
-  or email, as each person chose). **Messages → 🕒 Scheduled** (its own tab) lists what's still to
+  later**) sends the same message again at a second time, word for word (nothing
+  added), to whoever is in the group then. Both go out like any message
+  (notification, text or email, as each person chose). The **Subject** is
+  optional: left empty, a text is just "Elders Quorum: " and your message, and a
+  notification is headed with your organization's name. **Messages → 🕒 Scheduled** (its own tab) lists what's still to
   go: **Change it** (the words, the times) or **Cancel** (once the message has
   gone, **Cancel the reminder**). Anyone in the presidency can change them.
 

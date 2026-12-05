@@ -169,7 +169,7 @@ export function ComposeForm({
                 Reminder on
               </label>
               <input id="compose-reminder-at" name="reminder_at" type="datetime-local" required className="input w-auto" />
-              <p className="hint">The same message, titled &ldquo;Reminder: …&rdquo;, to the same people (whoever is in the group then).</p>
+              <p className="hint">The same message again, word for word, to the same people (whoever is in the group then).</p>
             </div>
           )}
           {(later || remind) && <p className="hint">Change or cancel it until then under Messages → Scheduled.</p>}

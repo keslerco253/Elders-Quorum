@@ -77,8 +77,7 @@ export function cancelScheduled(id: number, viewerId: number): boolean {
 }
 
 /**
- * Sends what's due: scheduled messages, then their reminders ("Reminder: …", the same
- * words). Each is marked first, so it never goes twice. Returns how many went out.
+ * Sends what's due: scheduled messages, then their reminders (the same message again). Each is marked first, so it never goes twice. Returns how many went out.
  */
 export async function sendDueScheduled(now: DateTime = DateTime.utc()): Promise<number> {
   const d = db();
@@ -101,9 +100,9 @@ export async function sendDueScheduled(now: DateTime = DateTime.utc()): Promise<
       orgId: s.org_id,
       senderId: s.sender_id,
       audience: s.audience,
-      // With no subject, the reminder says so in its words: "Reminder: …".
-      title: reminder && s.title ? `Reminder: ${s.title}` : s.title,
-      body: reminder && !s.title ? `Reminder: ${s.body}` : s.body,
+      // The reminder is the same message, word for word (nothing added).
+      title: s.title,
+      body: s.body,
       link: s.link,
       tz,
       ...(s.flyer_file ? { flyer: { file: s.flyer_file, name: s.flyer_name ?? "Flyer" } } : {}),

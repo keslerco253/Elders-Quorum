@@ -36,7 +36,11 @@ describe("scheduled messages and one-time reminder wording", () => {
     // Still listed until its reminder goes.
     expect(s.pendingScheduled(1)[0].sent_at).not.toBeNull();
     expect(await s.sendDueScheduled(at("2026-12-04T18:00"))).toBe(1);
-    expect(titles().map((t) => t.title)).toEqual(["Service project", "Reminder: Service project"]);
+    // The same message again, nothing added.
+    expect(titles()).toEqual([
+      { title: "Service project", body: "Saturday at 10 now, bring gloves." },
+      { title: "Service project", body: "Saturday at 10 now, bring gloves." },
+    ]);
     expect(s.pendingScheduled(1)).toHaveLength(0);
     // Members can't change it; a canceled one never goes.
     const other = s.scheduleMessage({ org_id: org, sender_id: 1, audience: "everyone", title: "T", body: "B", link: "/", flyer_file: null, flyer_name: null, send_at: iso("2026-12-10T09:00"), reminder_at: null });
